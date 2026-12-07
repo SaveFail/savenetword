@@ -620,6 +620,8 @@ table.plain td.num { font-variant-numeric: tabular-nums; }
 .kv div { display: flex; justify-content: space-between; gap: 10px; }
 .kv div.tight { gap: 4px; }
 .upd-new { color: var(--ok); font-weight: 600; }
+#updNote { white-space: pre-line; }
+#updNote code { font-size: 10.5px; background: var(--paper); padding: 1px 4px; border-radius: 4px; }
 .upd-old { color: var(--ink-3); }
 .kv span:first-child { color: var(--ink-3); }
 .kv span:last-child { text-align: right; font-variant-numeric: tabular-nums; }

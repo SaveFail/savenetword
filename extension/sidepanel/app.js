@@ -880,7 +880,11 @@ async function buscarActualizacion(silencioso) {
   try {
     const info = await checkUpdate();
     renderUpdate(info);
-    if (!silencioso) toast(info.hayNueva ? 'Hay una versión nueva: v' + info.ultima : 'Estás al día', info.hayNueva ? 'ok' : 'info');
+    if (!silencioso) {
+      if (!info.ok) toast('No se pudo consultar el repositorio', 'error', 4200);
+      else if (info.hayNueva) toast('Hay una versión nueva: v' + info.ultima, 'ok');
+      else toast('Estás al día (v' + info.actual + ')', 'info');
+    }
   } finally {
     btn.disabled = false;
     btn.textContent = 'Buscar actualización';
