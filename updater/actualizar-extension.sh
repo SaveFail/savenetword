@@ -33,14 +33,20 @@ PY
 
 LOCAL=$(leer_version "$DEST/manifest.json")
 
-REMOTE_JSON=$(curl -fsSL --max-time 25 "https://raw.githubusercontent.com/$REPO/main/version.json" 2>/dev/null) || {
+# La API de releases no pasa por caché; raw.githubusercontent puede servir una
+# copia vieja durante varios minutos después de publicar.
+REMOTE=$(curl -fsSL --max-time 25 "https://api.github.com/repos/$REPO/releases/latest" 2>/dev/null \
+  | python3 -c "import json,sys; print(json.load(sys.stdin).get('tag_name','').lstrip('v'))" 2>/dev/null || true)
+
+if [ -z "$REMOTE" ]; then
+  REMOTE=$(curl -fsSL --max-time 25 "https://raw.githubusercontent.com/$REPO/main/version.json" 2>/dev/null \
+    | python3 -c "import json,sys; print(json.load(sys.stdin).get('version',''))" 2>/dev/null || true)
+fi
+
+if [ -z "$REMOTE" ]; then
   log "sin conexión con el repositorio; se reintenta luego"
   exit 0
-}
-REMOTE=$(printf '%s' "$REMOTE_JSON" | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])" 2>/dev/null) || {
-  log "version.json ilegible"
-  exit 0
-}
+fi
 
 # compara 1.0.2 > 1.0.10 correctamente
 mas_nueva() {

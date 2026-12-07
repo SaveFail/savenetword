@@ -45,9 +45,9 @@ EOF
 Description=WA Sender · revisa actualizaciones cada 15 minutos
 
 [Timer]
-OnBootSec=3min
-OnUnitActiveSec=15min
+OnCalendar=*:0/15
 AccuracySec=1min
+Persistent=true
 Unit=$SERVICIO
 
 [Install]
