@@ -35,6 +35,19 @@
     <!-- ══════════════════════ ENVIAR ══════════════════════ -->
     <section class="view on" data-view="send">
       <div class="card">
+        <div class="card-h"><h2>Enviar desde</h2><span class="hint" id="origenEstado"></span></div>
+        <div class="seg" id="origen">
+          <button data-origen="web" class="on">WhatsApp Web</button>
+          <button data-origen="api">Cuenta con QR</button>
+        </div>
+        <label class="field" id="origenCuentaWrap" hidden>
+          <span>Cuenta</span>
+          <select id="origenCuenta"></select>
+        </label>
+        <p class="note" id="origenNota" hidden></p>
+      </div>
+
+      <div class="card">
         <div class="card-h">
           <span class="step">1</span>
           <h2>Destinatarios</h2>
@@ -205,8 +218,22 @@
 
     <!-- ══════════════════════ CUENTAS ══════════════════════ -->
     <section class="view" data-view="accounts">
+      <div class="card">
+        <div class="card-h">
+          <h2>Cuentas conectadas por QR</h2>
+          <button class="btn sm" id="btnNuevaCuenta">Conectar una</button>
+        </div>
+        <ul class="cuentas" id="listaCuentas">
+          <li class="vacio">Cargando…</li>
+        </ul>
+        <p class="note">
+          Se vinculan contra el servidor local (OpenWA) que corre en este equipo. Cada cuenta guarda
+          su sesión: escaneas el QR una vez y sigue dentro al reiniciar.
+        </p>
+      </div>
+
       <div class="card intro-card">
-        <h2>Varias cuentas a la vez</h2>
+        <h2>Otra forma: un perfil de Chrome por cuenta</h2>
         <p class="lead">
           Una cuenta de WhatsApp por <strong>perfil de Chrome</strong>. Dos pestañas del mismo
           perfil comparten sesión, así que la segunda pisa la primera; dos perfiles no.
@@ -308,6 +335,16 @@
           <button class="btn" id="btnOpenWa">Abrir WhatsApp Web</button>
           <button class="btn" id="btnTest">Enviarme una prueba</button>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Servidor de cuentas (OpenWA)</h2><span class="hint" id="owaEstado"></span></div>
+        <label class="field"><span>Dirección</span><input id="owaUrl" type="text" placeholder="http://127.0.0.1:2785" /></label>
+        <label class="field"><span>Clave de API</span><input id="owaKey" type="password" placeholder="owa_k1_…" /></label>
+        <div class="row wrap">
+          <button class="btn" id="btnOwaProbar">Probar conexión</button>
+        </div>
+        <p class="note">Si no lo usas, deja esto vacío: la extensión funciona igual por WhatsApp Web.</p>
       </div>
 
       <div class="card">

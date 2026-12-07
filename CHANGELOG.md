@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.1.0 — 7 de diciembre de 2026
+
+- **Envío por cuentas con QR**: nueva pestaña en *Cuentas* para vincular varias
+  sesiones escaneando el código desde el panel, sobre el servidor local OpenWA.
+  Cada cuenta guarda su sesión y se elige cuál envía en *Enviar desde*.
+- Todo lo demás sigue igual en ese modo: lista, variables, adjuntos, ritmo,
+  reparto entre cuentas, pausa/reanudar, historial y CSV.
+- Si cierras el panel con un envío por API en marcha, queda en pausa y se
+  retoma donde iba al volver.
+- Ajustes: dirección y clave del servidor, con botón de prueba.
+
 ## 1.0.4 — 7 de diciembre de 2026
 
 - El programa pasa a llamarse **SaveNetWord**. Cambian el nombre visible, el

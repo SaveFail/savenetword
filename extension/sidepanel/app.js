@@ -12,6 +12,8 @@ import { parseXLSX } from '../lib/xlsx.js';
 import { assets } from '../lib/db.js';
 import { splitRecipients, allVars } from '../lib/split.js';
 import { checkUpdate, REPO_URL, INSTALL_CMD } from '../lib/update.js';
+import * as ow from '../lib/openwa.js';
+import * as apiEngine from '../lib/apiengine.js';
 
 const $ = (id) => document.getElementById(id);
 const WA_URL = 'https://web.whatsapp.com/';
@@ -29,6 +31,9 @@ const S = {
   detail: null,
   view: 'send',
   upd: null,
+  origen: 'web',
+  cuentaId: null,
+  cuentas: [],
 };
 
 /* ───────────────────────────── utilidades UI ───────────────────────────── */
@@ -467,7 +472,8 @@ function updateEstimate() {
 }
 
 function updateStartButton() {
-  const ok = S.recipients.length > 0 && (!!$('message').value.trim() || S.files.length > 0);
+  const tieneCuenta = S.origen !== 'api' || !!S.cuentaId;
+  const ok = S.recipients.length > 0 && (!!$('message').value.trim() || S.files.length > 0) && tieneCuenta;
   $('btnStart').disabled = !ok;
   $('btnStart').textContent = S.recipients.length
     ? `Iniciar envío · ${nf(S.recipients.length)}`
@@ -544,15 +550,23 @@ async function startRun() {
       }
     }
 
-    const tab = await findTab();
-    if (!tab) throw new Error('Abre WhatsApp Web en una pestaña y espera a que cargue.');
-    const estado = await chrome.tabs.sendMessage(tab.id, { type: 'wasend:state' }).catch(() => null);
-    if (estado && estado.ok && estado.state && estado.state.busy) {
-      throw new Error('Ya hay un envío en curso. Páralo antes de empezar otro.');
+    if (apiEngine.enMarcha()) throw new Error('Ya hay un envío en curso. Páralo antes de empezar otro.');
+
+    if (S.origen === 'api') {
+      if (!S.cuentaId) throw new Error('Elige una cuenta conectada o conecta una en la pestaña Cuentas.');
+      const cuenta = S.cuentas.find((c) => c.id === S.cuentaId);
+      if (!cuenta || cuenta.status !== 'ready') throw new Error('Esa cuenta no está conectada.');
+    } else {
+      const tab = await findTab();
+      if (!tab) throw new Error('Abre WhatsApp Web en una pestaña y espera a que cargue.');
+      const estado = await chrome.tabs.sendMessage(tab.id, { type: 'wasend:state' }).catch(() => null);
+      if (estado && estado.ok && estado.state && estado.state.busy) {
+        throw new Error('Ya hay un envío en curso. Páralo antes de empezar otro.');
+      }
+      const conn = await chrome.tabs.sendMessage(tab.id, { type: 'wasend:ping' }).catch(() => null);
+      if (!conn || !conn.ok) throw new Error('La pestaña de WhatsApp Web aún no responde. Pulsa ↻ para recargarla.');
+      if (!conn.auth) throw new Error('Inicia sesión en WhatsApp Web antes de enviar.');
     }
-    const conn = await chrome.tabs.sendMessage(tab.id, { type: 'wasend:ping' }).catch(() => null);
-    if (!conn || !conn.ok) throw new Error('La pestaña de WhatsApp Web aún no responde. Pulsa ↻ para recargarla.');
-    if (!conn.auth) throw new Error('Inicia sesión en WhatsApp Web antes de enviar.');
 
     const cid = uid();
     const recipients = S.recipients.map((r) => ({ phone: r.phone, name: r.name, vars: r.vars }));
@@ -566,9 +580,7 @@ async function startRun() {
       /* si no cabe, seguimos: el detalle mostrará menos datos */
     }
 
-    btn.textContent = S.files.length ? 'Subiendo adjuntos…' : 'Iniciando…';
-    await transferFiles(S.files);
-
+    btn.textContent = 'Iniciando…';
     const config = {
       cid,
       name: (S.recipients[0]?.name ? 'Envío a ' + S.recipients[0].name : 'Envío') + ' · ' + new Date().toLocaleDateString('es-VE'),
@@ -577,6 +589,7 @@ async function startRun() {
       options: readOptions(),
       vcard: $('vcardOn').checked ? { name: $('vcardName').value.trim(), phone: $('vcardPhone').value.trim() } : null,
       startedAt: Date.now(),
+      modo: S.origen,
     };
 
     await chrome.storage.local.set({ lastSig: firma }).catch(() => {});
@@ -586,8 +599,29 @@ async function startRun() {
       .set({ ['cfg:' + cid]: { message: config.message, options: config.options, vcard: config.vcard, files: S.files.map((f) => ({ id: f.id, name: f.name })) } })
       .catch(() => {});
 
-    const res = await tabSend({ type: 'wasend:run/start', config });
-    if (!res || !res.ok) throw new Error((res && res.error) || 'No se pudo iniciar');
+    if (S.origen === 'api') {
+      const files = S.files.map((f) => ({ name: f.name, type: f.type, size: f.size, blob: f.blob }));
+      await chrome.storage.local.set({
+        ['payload:' + cid]: {
+          name: config.name,
+          recipients,
+          message: config.message,
+          options: config.options,
+          sessionId: S.cuentaId,
+          startedAt: config.startedAt,
+        },
+      });
+      const r = await apiEngine.iniciar(
+        { ...config, sessionId: S.cuentaId, files },
+        HOOKS()
+      );
+      if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo iniciar');
+    } else {
+      btn.textContent = S.files.length ? 'Subiendo adjuntos…' : 'Iniciando…';
+      await transferFiles(S.files);
+      const res = await tabSend({ type: 'wasend:run/start', config });
+      if (!res || !res.ok) throw new Error((res && res.error) || 'No se pudo iniciar');
+    }
 
     S.logs = [];
     $('log').innerHTML = '';
@@ -830,6 +864,188 @@ function renderDiag() {
     .join('');
 }
 
+/* ───────────────────── cuentas conectadas por QR ───────────────────────── */
+
+const HOOKS = () => ({
+  onEstado: (st) => {
+    S.run = st;
+    renderActivity();
+  },
+  onResultado: (ev) => {
+    S.logs.push(ev);
+    logLine(ev);
+  },
+  onAlerta: (texto, nivel) => toast(texto, nivel === 'error' ? 'error' : 'info', 5200),
+});
+
+const ESTADO_CUENTA = {
+  created: 'creada',
+  initializing: 'iniciando',
+  qr_ready: 'espera QR',
+  authenticating: 'vinculando',
+  ready: 'conectada',
+  disconnected: 'desconectada',
+  action_required: 'requiere acción',
+  failed: 'falló',
+};
+
+function abrirOpenWA() {
+  const cfg = S.settings.openwa || {};
+  ow.configure(cfg);
+  return !!(cfg.url && cfg.key);
+}
+
+async function cargarCuentas(silencioso) {
+  if (!abrirOpenWA()) {
+    S.cuentas = [];
+    renderCuentas();
+    return;
+  }
+  try {
+    S.cuentas = (await ow.sesiones()) || [];
+    $('owaEstado').textContent = 'conectado';
+  } catch (e) {
+    S.cuentas = [];
+    if (!silencioso) toast('OpenWA: ' + e.message, 'error', 4200);
+    $('owaEstado').textContent = 'sin respuesta';
+  }
+  renderCuentas();
+  renderOrigen();
+}
+
+function renderCuentas() {
+  const ul = $('listaCuentas');
+  if (!S.cuentas.length) {
+    ul.innerHTML = abrirOpenWA()
+      ? '<li class="vacio">Ninguna cuenta todavía. Pulsa «Conectar una».</li>'
+      : '<li class="vacio">Falta configurar el servidor en Ajustes.</li>';
+    return;
+  }
+  ul.innerHTML = S.cuentas
+    .map((c) => {
+      const listo = c.status === 'ready';
+      return `<li data-id="${c.id}">
+        <div class="cuenta-datos">
+          <span class="cuenta-nombre">${escapeHtml(c.name)}</span>
+          <span class="cuenta-meta">${c.phone ? '+' + escapeHtml(c.phone) : 'sin número'}${c.pushName ? ' · ' + escapeHtml(c.pushName) : ''}</span>
+        </div>
+        <span class="estado-cuenta ${c.status}">${ESTADO_CUENTA[c.status] || c.status}</span>
+        ${listo ? `<button class="btn sm ghost" data-qr="${c.id}">Ver</button>`
+                : `<button class="btn sm" data-qr="${c.id}">Conectar</button>`}
+        <button class="fdel" data-borrar="${c.id}" title="Eliminar">✕</button>
+      </li>`;
+    })
+    .join('');
+}
+
+function renderOrigen() {
+  const api = S.origen === 'api';
+  $('origenCuentaWrap').hidden = !api;
+  const listas = S.cuentas.filter((c) => c.status === 'ready');
+  const sel = $('origenCuenta');
+  sel.innerHTML = listas.length
+    ? listas.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}${c.phone ? ' · +' + escapeHtml(c.phone) : ''}</option>`).join('')
+    : '<option value="">(ninguna cuenta conectada)</option>';
+
+  if (S.cuentaId && listas.some((c) => c.id === S.cuentaId)) sel.value = S.cuentaId;
+  S.cuentaId = sel.value || null;
+
+  const nota = $('origenNota');
+  nota.hidden = !api;
+  if (api) {
+    nota.textContent = listas.length
+      ? 'El envío sale por la API del servidor local. Deja el panel abierto: si lo cierras, queda en pausa.'
+      : 'Conecta una cuenta en la pestaña Cuentas para poder enviar por aquí.';
+  }
+  $('origenEstado').textContent = api
+    ? listas.length + ' cuenta(s) lista(s)'
+    : S.conn && S.conn.auth
+      ? 'conectado'
+      : '';
+  updateStartButton();
+}
+
+/** Muestra el QR de una cuenta y va mirando si ya se vinculó. */
+async function abrirQR(id) {
+  const nombre = (S.cuentas.find((c) => c.id === id) || {}).name || 'Cuenta';
+  $('modalTitle').textContent = 'Vincular ' + nombre;
+  $('modalExport').hidden = true;
+  $('modalOk').textContent = 'Cerrar';
+  $('modalBody').innerHTML = '<div class="qr-caja"><p>Preparando el QR…</p></div>';
+  askResolve = null;
+  if (!$('modal').open) $('modal').showModal();
+
+  let vivo = true;
+  let ultimoIntento = 0;
+
+  const parar = () => {
+    vivo = false;
+  };
+  $('modal').addEventListener('close', parar, { once: true });
+
+  const pinta = (qr) => {
+    $('modalBody').innerHTML = `<div class="qr-caja">
+      ${qr ? `<img alt="Código QR de WhatsApp" src="${qr}">` : ''}
+      <p>${qr ? 'Abre WhatsApp en el teléfono, entra en <strong>Dispositivos vinculados</strong> y escanea.' : 'Generando un QR nuevo…'}</p>
+    </div>`;
+  };
+
+  const bucle = async () => {
+    while (vivo) {
+      try {
+        const st = await ow.sesion(id);
+        if (!vivo) return;
+        if (st.status === 'ready') {
+          $('modalBody').innerHTML = `<div class="qr-caja"><p><strong>Cuenta vinculada.</strong><br>${escapeHtml(st.name)}${st.phone ? ' · +' + escapeHtml(st.phone) : ''}</p></div>`;
+          toast('Cuenta conectada', 'ok');
+          await cargarCuentas(true);
+          return;
+        }
+        if (Date.now() - ultimoIntento > 4000 || !ultimoIntento) {
+          ultimoIntento = Date.now();
+          const q = await ow.qr(id);
+          if (!vivo) return;
+          pinta(q && q.qrCode);
+        }
+      } catch (e) {
+        if (!vivo) return;
+        // la sesión puede no haber arrancado todavía: se arranca y se reintenta
+        try {
+          await ow.arrancar(id);
+        } catch (e2) {
+          $('modalBody').innerHTML = `<div class="qr-caja"><p>No se pudo preparar el QR: ${escapeHtml(e2.message)}</p></div>`;
+          return;
+        }
+      }
+      await new Promise((r) => setTimeout(r, 2200));
+    }
+  };
+  bucle();
+}
+
+async function conectarCuenta() {
+  if (!abrirOpenWA()) {
+    toast('Configura primero el servidor en Ajustes', 'error', 4000);
+    setView('settings');
+    return;
+  }
+  const n = S.cuentas.length + 1;
+  try {
+    let ses;
+    try {
+      ses = await ow.crear('cuenta-' + n);
+    } catch (e) {
+      // nombre repetido: se le añade un sufijo
+      ses = await ow.crear('cuenta-' + n + '-' + Math.random().toString(36).slice(2, 5));
+    }
+    await ow.arrancar(ses.id).catch(() => {});
+    await cargarCuentas(true);
+    abrirQR(ses.id);
+  } catch (e) {
+    toast('No se pudo preparar la cuenta: ' + e.message, 'error', 4500);
+  }
+}
+
 /* ─────────────────────────── varias cuentas ────────────────────────────── */
 
 async function copiar(texto, aviso = 'Copiado') {
@@ -944,6 +1160,7 @@ const saveDraft = debounce(async () => {
         phones: $('phones').value,
         message: $('message').value,
         options: readOptions(),
+        origen: S.origen,
         fileIds: S.files.map((f) => f.id),
         vcardOn: $('vcardOn').checked,
         vcardName: $('vcardName').value,
@@ -982,6 +1199,10 @@ async function loadDraft() {
   $('vcardName').value = draft.vcardName || '';
   $('vcardPhone').value = draft.vcardPhone || '';
   $('spinOn').checked = !!draft.spin;
+  if (draft.origen === 'api') {
+    S.origen = 'api';
+    document.querySelectorAll('#origen button').forEach((b) => b.classList.toggle('on', b.dataset.origen === 'api'));
+  }
   if (o.mediaMode) {
     document.querySelectorAll('#mediaMode button').forEach((b) => b.classList.toggle('on', b.dataset.mode === o.mediaMode));
   }
@@ -994,6 +1215,9 @@ async function init() {
   const { settings, templates } = await chrome.storage.local.get(['settings', 'templates']);
   if (settings && settings.cc) S.settings.cc = String(settings.cc);
   $('cc').value = S.settings.cc;
+  S.settings.openwa = (settings && settings.openwa) || {};
+  $('owaUrl').value = S.settings.openwa.url || 'http://127.0.0.1:2785';
+  $('owaKey').value = S.settings.openwa.key || '';
   S.templates = Array.isArray(templates) ? templates : [];
 
   await loadDraft();
@@ -1031,6 +1255,15 @@ async function init() {
       $('tabDot').hidden = run.status !== 'running';
     }
   }
+
+  await cargarCuentas(true);
+  renderOrigen();
+  if (await apiEngine.retomarSiHacia(HOOKS())) {
+    S.run = apiEngine.estadoActual();
+    renderActivity();
+    toast('Hay un envío por API a medias: reanúdalo en Actividad', 'info', 5000);
+  }
+
   setInterval(ping, 12000);
 
   // consulta silenciosa como mucho una vez al día
@@ -1187,9 +1420,19 @@ function bindUI() {
 
   $('btnStart').addEventListener('click', startRun);
 
-  $('btnPause').addEventListener('click', () => tabSend({ type: 'wasend:run/pause' }).catch((e) => toast(e.message, 'error')));
-  $('btnResume').addEventListener('click', () => tabSend({ type: 'wasend:run/resume' }).catch((e) => toast(e.message, 'error')));
-  $('btnStop').addEventListener('click', () => tabSend({ type: 'wasend:run/stop' }).catch((e) => toast(e.message, 'error')));
+  const esApi = () => S.run && S.run.modo === 'api';
+  $('btnPause').addEventListener('click', () => {
+    if (esApi()) return apiEngine.pausar(HOOKS());
+    tabSend({ type: 'wasend:run/pause' }).catch((e) => toast(e.message, 'error'));
+  });
+  $('btnResume').addEventListener('click', () => {
+    if (esApi()) return apiEngine.reanudar(HOOKS());
+    tabSend({ type: 'wasend:run/resume' }).catch((e) => toast(e.message, 'error'));
+  });
+  $('btnStop').addEventListener('click', () => {
+    if (esApi()) return apiEngine.detener(HOOKS());
+    tabSend({ type: 'wasend:run/stop' }).catch((e) => toast(e.message, 'error'));
+  });
   $('btnExport').addEventListener('click', exportCurrent);
   $('btnRetry').addEventListener('click', async () => {
     const r = S.run;
@@ -1294,6 +1537,33 @@ function bindUI() {
     }
   });
 
+  $('owaUrl').addEventListener('change', async () => {
+    S.settings.openwa = { ...(S.settings.openwa || {}), url: $('owaUrl').value.trim() };
+    await chrome.storage.local.set({ settings: S.settings });
+    cargarCuentas(true);
+  });
+  $('owaKey').addEventListener('change', async () => {
+    S.settings.openwa = { ...(S.settings.openwa || {}), key: $('owaKey').value.trim() };
+    await chrome.storage.local.set({ settings: S.settings });
+    cargarCuentas(true);
+  });
+  $('btnOwaProbar').addEventListener('click', async () => {
+    const url = ($('owaUrl').value || '').trim();
+    const key = ($('owaKey').value || '').trim();
+    if (!url || !key) return toast('Pon la dirección y la clave', 'error');
+    S.settings.openwa = { url, key };
+    await chrome.storage.local.set({ settings: S.settings });
+    try {
+      const r = await ow.probar({ url, key });
+      $('owaEstado').textContent = 'conectado';
+      toast('OpenWA responde · motor ' + (r.motor || '?') + ' · ' + r.sesiones.length + ' cuenta(s)', 'ok', 5000);
+      await cargarCuentas(true);
+    } catch (e) {
+      $('owaEstado').textContent = 'sin respuesta';
+      toast('No responde: ' + e.message, 'error', 5000);
+    }
+  });
+
   $('cc').addEventListener('input', async () => {
     S.settings.cc = $('cc').value.replace(/\D/g, '') || '58';
     await chrome.storage.local.set({ settings: S.settings });
@@ -1301,6 +1571,41 @@ function bindUI() {
   });
 
   $('btnFull').addEventListener('click', abrirPestanaCompleta);
+
+  $('origen').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-origen]');
+    if (!b) return;
+    document.querySelectorAll('#origen button').forEach((x) => x.classList.toggle('on', x === b));
+    S.origen = b.dataset.origen;
+    renderOrigen();
+    saveDraft();
+  });
+  $('origenCuenta').addEventListener('change', () => {
+    S.cuentaId = $('origenCuenta').value || null;
+    updateStartButton();
+  });
+  $('btnNuevaCuenta').addEventListener('click', conectarCuenta);
+  $('listaCuentas').addEventListener('click', async (e) => {
+    const q = e.target.closest('[data-qr]');
+    const d = e.target.closest('[data-borrar]');
+    if (q) {
+      const c = S.cuentas.find((x) => x.id === q.dataset.qr);
+      if (c && c.status !== 'ready') await ow.arrancar(c.id).catch(() => {});
+      abrirQR(q.dataset.qr);
+      return;
+    }
+    if (d) {
+      const ok = await ask('¿Eliminar esa cuenta?', 'Se borra su sesión en este equipo. El teléfono sigue vinculado hasta que lo quites desde WhatsApp.', 'Eliminar');
+      if (!ok) return;
+      try {
+        await ow.borrar(d.dataset.borrar);
+        toast('Cuenta eliminada', 'ok');
+        await cargarCuentas(true);
+      } catch (err) {
+        toast('No se pudo eliminar: ' + err.message, 'error');
+      }
+    }
+  });
   $('btnFull2').addEventListener('click', abrirPestanaCompleta);
   $('btnCopyPerfiles').addEventListener('click', () =>
     copiar('cd ~/savenetword && ./perfiles.sh crear 3', 'Comando copiado')

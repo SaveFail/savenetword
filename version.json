@@ -1,7 +1,7 @@
 {
-  "version": "1.0.4",
+  "version": "1.1.0",
   "fecha": "2026-12-07",
   "url": "https://github.com/SaveFail/savenetword",
   "descarga": "https://github.com/SaveFail/savenetword/archive/refs/heads/main.zip",
-  "notas": "Se llama SaveNetWord. Mismo motor y mismas funciones, con el nombre propio."
+  "notas": "Cuentas con QR: vincula varias sesiones desde el panel sobre el servidor local y elige cuál envía."
 }

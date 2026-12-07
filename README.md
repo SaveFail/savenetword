@@ -78,6 +78,37 @@ algún día hace falta repartirla a mucha gente sin la tienda, el camino es
 empaquetarla con `build.sh`, publicar el `.crx` y su `update.xml` en un servidor
 propio, y empujar la política `ExtensionInstallForcelist` por administrador.
 
+## Cuentas con QR (por API)
+
+Además de WhatsApp Web, la extensión puede enviar por el **servidor local de
+cuentas** (OpenWA), que ya está montado en este equipo. Ahí cada cuenta se
+vincula con un QR **desde el panel**, sin abrir WhatsApp Web.
+
+1. **Ajustes → Servidor de cuentas**: dirección `http://127.0.0.1:2785` y la
+   clave de API. *Probar conexión*.
+2. **Cuentas → Conectar una**: sale el QR. En el teléfono,
+   *Dispositivos vinculados* → escanear. La tarjeta pasa a **conectada**.
+3. **Enviar → Enviar desde → Cuenta con QR**: eliges la cuenta y lanzas la
+   campaña igual que siempre (lista, variables, adjuntos, ritmo, reparto,
+   historial y CSV funcionan igual).
+
+Cada cuenta guarda su sesión en el servidor: al reiniciar no hay que volver a
+escanear. Puedes tener varias y elegir cuál envía.
+
+**La diferencia que hay que saber:** en este modo el motor corre en el panel. Si
+lo cierras, el envío queda **en pausa** y se retoma donde iba al volver a
+abrirlo (o al abrir la pestaña completa con **⤢**). En el modo WhatsApp Web el
+motor vive en la pestaña y no hace falta tener el panel abierto.
+
+### Levantar el servidor
+
+```sh
+cd ~/openwa && docker compose up -d
+```
+
+La clave está en `~/openwa/.env` o en `/app/data/.api-key` dentro del
+contenedor.
+
 ## Varias cuentas a la vez
 
 Una cuenta de WhatsApp por **perfil de Chrome**. Dos pestañas del mismo perfil
