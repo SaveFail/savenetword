@@ -1013,6 +1013,13 @@ async function init() {
   renderDiag();
   renderUpdate(null);
 
+  // ¿acaba de actualizarse sola?
+  const { actualizadaA } = await chrome.storage.local.get('actualizadaA');
+  if (actualizadaA && actualizadaA === chrome.runtime.getManifest().version) {
+    toast('Actualizado a v' + actualizadaA, 'ok', 5000);
+    chrome.storage.local.remove('actualizadaA').catch(() => {});
+  }
+
   const inicial = (location.hash || '').replace('#', '');
   if (VIEWS.includes(inicial)) setView(inicial);
 

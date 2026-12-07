@@ -215,7 +215,30 @@ En **Ajustes → Versión** hay un botón **Buscar actualización**: consulta la
 nueva, muestra qué cambió y un botón **Descargar**. También hace una consulta
 silenciosa al día como mucho.
 
-Instalar la versión nueva:
+### Que se actualice sola
+
+```sh
+./autoactualizar.sh activar
+```
+
+Monta un temporizador de systemd **de tu usuario** (sin root) que cada 15
+minutos mira el repositorio. Si hay versión nueva, la baja, la escribe en
+`~/.local/share/wa-sender/extension` y deja un aviso `_update.json`. La
+extensión compara ese aviso con su versión cada 5 minutos y, si hay diferencia
+y no hay un envío en marcha, llama a `chrome.runtime.reload()`: se recarga sola
+con el código nuevo. Después vuelve a inyectar el content script en la pestaña
+de WhatsApp, así que no hay que refrescar nada.
+
+```sh
+./autoactualizar.sh estado      # ¿está activo? ¿qué versión hay? últimos avisos
+./autoactualizar.sh ahora       # forzar una pasada
+./autoactualizar.sh desactivar
+```
+
+Nunca se recarga con un envío en curso ni con uno pausado: espera a que
+termines. El registro queda en `~/.local/share/wa-sender/updater.log`.
+
+### A mano
 
 ```sh
 cd ~/wa-sender && git pull && ./actualizar.sh

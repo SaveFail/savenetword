@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.0.2 — 7 de diciembre de 2026
+
+- **Actualización automática**: `./autoactualizar.sh activar` monta un
+  temporizador de systemd (de usuario, sin root) que revisa el repositorio cada
+  15 minutos, baja la versión nueva y la escribe en disco. La extensión detecta
+  el aviso `_update.json` y se recarga sola con `chrome.runtime.reload()`, nunca
+  a mitad de un envío. Ya no hay que pulsar ↻ en `chrome://extensions`.
+- Al recargarse, el content script se vuelve a inyectar en la pestaña de
+  WhatsApp Web: no hay que refrescarla.
+- El panel avisa con un aviso flotante cuando acaba de actualizarse.
+
 ## 1.0.1 — 7 de diciembre de 2026
 
 - Pestaña **Cuentas**: guía paso a paso para montar varias sesiones de WhatsApp

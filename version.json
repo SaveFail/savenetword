@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "fecha": "2026-12-07",
   "url": "https://github.com/SaveFail/wa-sender",
   "descarga": "https://github.com/SaveFail/wa-sender/archive/refs/heads/main.zip",
-  "notas": "Pestaña Cuentas con la guía paso a paso para montar varias sesiones en el mismo equipo, botón para abrir la interfaz a pantalla completa y mejor reparto en pantallas anchas."
+  "notas": "Actualización automática: un temporizador del sistema baja la versión nueva y la extensión se recarga sola en cuanto no hay un envío en curso."
 }

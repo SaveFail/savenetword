@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "WA Sender · envío masivo sin límites",
   "short_name": "WA Sender",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2biywQ2WRcXGl1k/xwlB3h9X0Mb0fElavBQ+Adqt4wwwpulgDJKl45pPWcKpv56cKKfnJu8T7CEZwSR4o4V53zE1Vm4bLXM87A8kmDinnSFktS8cmmeXsDskH4kfd8goGfnP0eEBg5N4Ku2syJdwuLGwF0fMTlmjkFTzZlBxnZq7GGrikIGJJs3i6Txx4Ictst4nIlcdD+oSWsQ/2hKN7M8Kpn0Bnfxha7xSuXs5UQHJEJvc3ouO/RvDokqtLVYZ9YvYQTr6D3u5+WDdhzWTgI8O8L0VZzmFsH65n+nS2IX2oW9uyLs6l+cL2IQDGY5zmGFVPbGByeYqZIVXsQe13QIDAQAB",
   "description": "Envía mensajes por WhatsApp Web sin cupos ni suscripción: importa Excel o CSV, personaliza con variables, adjunta imágenes, vídeos y documentos, controla el ritmo y exporta los resultados.",
   "minimum_chrome_version": "116",
