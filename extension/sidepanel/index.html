@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WA Sender</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="brand-mark">
+        <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" />
+        <path d="M8.4 7.6c.3-.6.7-.6 1-.6h.7c.2 0 .5.1.7.6l.9 2c.1.3 0 .5-.1.7l-.6.7c-.2.2-.1.4 0 .6.4.7 1.6 2 2.8 2.5.3.1.5.1.7-.1l.7-.8c.2-.2.4-.2.6-.1l2 1c.4.2.5.3.5.5 0 .9-.5 1.9-1.2 2.3-.6.4-1.7.6-2.7.2-1.2-.4-3.2-1.6-4.7-3.2C8.1 12 7.2 9.9 7.2 8.7c0-.5.1-.8.3-1.1Z" />
+      </svg>
+      <div class="brand-txt">
+        <strong>WA Sender</strong>
+        <span class="conn" id="conn"><i class="dot"></i><span id="connText">Buscando WhatsApp Web…</span></span>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnReload" title="Volver a enlazar con WhatsApp Web">↻</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-view="send">Enviar</button>
+    <button class="tab" data-view="activity">Actividad<span class="tab-dot" id="tabDot" hidden></span></button>
+    <button class="tab" data-view="history">Historial</button>
+    <button class="tab" data-view="templates">Plantillas</button>
+    <button class="tab" data-view="settings">Ajustes</button>
+  </nav>
+
+  <main>
+    <!-- ══════════════════════ ENVIAR ══════════════════════ -->
+    <section class="view on" data-view="send">
+      <div class="card">
+        <div class="card-h">
+          <span class="step">1</span>
+          <h2>Destinatarios</h2>
+          <span class="pill" id="rcCount">0</span>
+        </div>
+        <textarea id="phones" class="area" rows="5" spellcheck="false"
+          placeholder="Pega aquí los números, uno por línea. También vale una columna de Excel con nombre:&#10;4121234567, Ana Pérez&#10;+58 424-5551122; Luis Rodríguez"></textarea>
+        <div class="row">
+          <button class="btn" id="btnFile">Importar Excel o CSV</button>
+          <button class="btn ghost" id="btnClearPhones">Limpiar</button>
+          <input type="file" id="fileInput" accept=".xlsx,.csv,.txt,.tsv" hidden />
+        </div>
+        <div class="stats" id="rcStats" hidden></div>
+        <div class="links-row">
+          <button class="link" id="btnPreviewList" hidden>Ver la lista</button>
+          <button class="link" id="btnSplit" hidden>Repartir entre cuentas</button>
+        </div>
+        <div class="table-wrap" id="rcPreview" hidden></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <span class="step">2</span>
+          <h2>Mensaje</h2>
+          <button class="link" id="btnSaveTpl">Guardar como plantilla</button>
+        </div>
+        <div class="chips" id="varChips"></div>
+        <textarea id="message" class="area" rows="7" spellcheck="true"
+          placeholder="Escribe el mensaje. Usa {{nombre}} para saludar a cada uno por su nombre."></textarea>
+        <div class="hint-row">
+          <span class="hint" id="charCount">0 caracteres</span>
+          <label class="switch-mini" title="Sortear una variante en cada envío: {hola|buenas|qué tal}">
+            <input type="checkbox" id="spinOn" /> variantes aleatorias
+          </label>
+        </div>
+        <div class="preview-msg" id="msgPreview"></div>
+      </div>
+
+      <details class="card fold" id="cardAttach">
+        <summary class="card-h">
+          <span class="step">3</span>
+          <h2>Adjuntos</h2>
+          <span class="hint fold-hint" id="filesHint">opcional</span>
+        </summary>
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="Elegir archivos adjuntos">
+          <input type="file" id="fileAttach" multiple hidden />
+          <span>Arrastra imágenes, vídeos o PDF aquí</span>
+          <button class="btn ghost sm" id="btnAttach">Elegir archivos</button>
+        </div>
+        <ul class="filelist" id="fileList"></ul>
+        <div class="seg" id="mediaMode" hidden>
+          <button data-mode="separate" class="on">Mensaje aparte</button>
+          <button data-mode="caption">Como pie de foto</button>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="vcardOn" />
+          <span>Adjuntar tarjeta de contacto</span>
+        </label>
+        <div class="grid2" id="vcardFields" hidden>
+          <label class="field"><span>Nombre</span><input id="vcardName" type="text" placeholder="Carlos Marcano" /></label>
+          <label class="field"><span>Teléfono</span><input id="vcardPhone" type="text" placeholder="584121234567" /></label>
+        </div>
+      </details>
+
+      <details class="card fold" id="cardRhythm">
+        <summary class="card-h">
+          <span class="step">4</span>
+          <h2>Ritmo de envío</h2>
+          <span class="hint fold-hint" id="rhythmSummary">Normal · 20–45 s</span>
+        </summary>
+        <div class="seg" id="presets">
+          <button data-preset="safe">Prudente</button>
+          <button data-preset="normal" class="on">Normal</button>
+          <button data-preset="fast">Rápido</button>
+        </div>
+        <div class="field">
+          <span>Espera entre un mensaje y el siguiente</span>
+          <div class="sub">
+            <input id="minDelay" class="num" type="number" min="3" max="600" value="20" inputmode="numeric" />
+            <span>a</span>
+            <input id="maxDelay" class="num" type="number" min="3" max="900" value="45" inputmode="numeric" />
+            <span>segundos</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Pausa larga</span>
+          <div class="sub">
+            <span>cada</span>
+            <input id="longEvery" class="num" type="number" min="0" max="500" value="10" inputmode="numeric" />
+            <span>mensajes</span>
+          </div>
+          <div class="sub">
+            <span>esperar de</span>
+            <input id="longMin" class="num" type="number" min="0" max="5" step="0.5" value="3" inputmode="decimal" />
+            <span>a</span>
+            <input id="longMax" class="num" type="number" min="0" max="5" step="0.5" value="5" inputmode="decimal" />
+            <span>minutos</span>
+          </div>
+        </div>
+        <label class="field"><span>Cupo diario (0 = sin límite)</span><input id="dailyCap" type="number" min="0" max="100000" value="0" /></label>
+        <label class="switch"><input type="checkbox" id="typing" checked /><span>Simular que está escribiendo…</span></label>
+        <label class="switch"><input type="checkbox" id="stopFails" checked /><span>Pausar tras 6 fallos seguidos</span></label>
+        <label class="switch"><input type="checkbox" id="windowOn" /><span>Enviar solo en una franja horaria</span></label>
+        <div class="grid2" id="windowFields" hidden>
+          <label class="field"><span>Desde</span><input id="windowStart" type="number" min="0" max="23" value="8" /></label>
+          <label class="field"><span>Hasta</span><input id="windowEnd" type="number" min="0" max="23" value="20" /></label>
+        </div>
+        <p class="note" id="estimate"></p>
+      </details>
+
+      <div class="sendbar">
+        <div class="sendbar-info">
+          <strong id="sendbarTotal">0 contactos</strong>
+          <span id="sendbarEta">—</span>
+        </div>
+        <button class="btn primary lg" id="btnStart" disabled>Iniciar envío</button>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ ACTIVIDAD ══════════════════════ -->
+    <section class="view" data-view="activity">
+      <div class="card run-card">
+        <div class="run-head">
+          <div>
+            <span class="state" id="runState">Sin envío</span>
+            <h2 id="runName">—</h2>
+          </div>
+          <div class="run-pct" id="runPct">0 %</div>
+        </div>
+        <div class="bar"><i id="runBar"></i></div>
+        <div class="numbers">
+          <div><b id="nSent">0</b><span>enviados</span></div>
+          <div><b id="nFail">0</b><span>fallidos</span></div>
+          <div><b id="nInvalid">0</b><span>sin WhatsApp</span></div>
+          <div><b id="nLeft">0</b><span>pendientes</span></div>
+        </div>
+        <p class="note" id="runNote" hidden></p>
+        <div class="row wrap">
+          <button class="btn" id="btnPause">Pausar</button>
+          <button class="btn primary" id="btnResume" hidden>Reanudar</button>
+          <button class="btn danger" id="btnStop" hidden>Detener</button>
+          <button class="btn" id="btnRetry" hidden>Reintentar fallidos</button>
+          <button class="btn ghost" id="btnExport">Exportar CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Registro en vivo</h2><span class="hint" id="logCount"></span></div>
+        <ul class="log" id="log"></ul>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ HISTORIAL ══════════════════════ -->
+    <section class="view" data-view="history">
+      <div class="card">
+        <div class="card-h"><h2>Envíos anteriores</h2><button class="link" id="btnOpenActivity">Ver el actual</button></div>
+        <ul class="hlist" id="hlist"></ul>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ PLANTILLAS ══════════════════════ -->
+    <section class="view" data-view="templates">
+      <div class="card">
+        <div class="card-h"><h2>Plantillas</h2><button class="btn sm" id="btnNewTpl">Nueva</button></div>
+        <ul class="tlist" id="tlist"></ul>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ AJUSTES ══════════════════════ -->
+    <section class="view" data-view="settings">
+      <div class="card">
+        <div class="card-h"><h2>Números</h2></div>
+        <label class="field"><span>Código de país por defecto</span><input id="cc" type="text" value="58" maxlength="4" /></label>
+        <p class="note">Se aplica cuando el número viene sin código o empieza por 0 (0412… → 58412…).</p>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Conexión</h2></div>
+        <div class="kv" id="diag"></div>
+        <div class="row wrap">
+          <button class="btn" id="btnOpenWa">Abrir WhatsApp Web</button>
+          <button class="btn" id="btnTest">Enviarme una prueba</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>Versión</h2>
+          <span class="pill" id="verPill">—</span>
+        </div>
+        <div class="kv" id="updInfo"></div>
+        <div class="row wrap">
+          <button class="btn" id="btnCheck">Buscar actualización</button>
+          <button class="btn primary" id="btnDownload" hidden>Descargar</button>
+          <button class="btn ghost" id="btnRepo">Abrir el repositorio</button>
+        </div>
+        <p class="note" id="updNote" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Datos</h2></div>
+        <p class="note">Todo se guarda en el navegador de este equipo. Tú eres el único que ve tus listas.</p>
+        <div class="row wrap">
+          <button class="btn danger ghost" id="btnWipe">Borrar historial y datos</button>
+        </div>
+      </div>
+
+      <p class="aside-note">
+        WhatsApp puede limitar o cerrar un número que escribe en serie a desconocidos. Sube la
+        espera mínima por encima de 30 s, no pases de 20–30 mensajes el primer día y no uses
+        listas compradas.
+      </p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <dialog id="modal" class="modal">
+    <div class="modal-h"><h3 id="modalTitle">Detalle</h3><button class="icon-btn" id="modalClose">✕</button></div>
+    <div class="modal-b" id="modalBody"></div>
+    <div class="modal-f"><button class="btn" id="modalExport">Exportar CSV</button><button class="btn primary" id="modalOk">Cerrar</button></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

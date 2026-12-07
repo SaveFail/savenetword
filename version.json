@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-07",
+  "url": "https://github.com/SaveFail/wa-sender",
+  "descarga": "https://github.com/SaveFail/wa-sender/archive/refs/heads/main.zip",
+  "notas": "Primera versión: envío masivo por WhatsApp Web sin cupos, importación de Excel y CSV, plantillas con variables, adjuntos, pausa larga configurable, varias cuentas por perfil de Chrome."
+}

@@ -1,0 +1,11 @@
+# identidad de la extensión: la clave privada NUNCA se publica
+key.pem
+
+# artefactos
+dist/
+*.crx
+*.pem
+
+# pruebas locales
+extension/sidepanel/_h*.html
+node_modules/
