@@ -18,6 +18,7 @@
         <span class="conn" id="conn"><i class="dot"></i><span id="connText">Buscando WhatsApp Web…</span></span>
       </div>
     </div>
+    <button class="icon-btn" id="btnFull" title="Abrir a pantalla completa en una pestaña">⤢</button>
     <button class="icon-btn" id="btnReload" title="Volver a enlazar con WhatsApp Web">↻</button>
   </header>
 
@@ -26,6 +27,7 @@
     <button class="tab" data-view="activity">Actividad<span class="tab-dot" id="tabDot" hidden></span></button>
     <button class="tab" data-view="history">Historial</button>
     <button class="tab" data-view="templates">Plantillas</button>
+    <button class="tab" data-view="accounts">Cuentas</button>
     <button class="tab" data-view="settings">Ajustes</button>
   </nav>
 
@@ -199,6 +201,96 @@
         <div class="card-h"><h2>Plantillas</h2><button class="btn sm" id="btnNewTpl">Nueva</button></div>
         <ul class="tlist" id="tlist"></ul>
       </div>
+    </section>
+
+    <!-- ══════════════════════ CUENTAS ══════════════════════ -->
+    <section class="view" data-view="accounts">
+      <div class="card intro-card">
+        <h2>Varias cuentas a la vez</h2>
+        <p class="lead">
+          Una cuenta de WhatsApp por <strong>perfil de Chrome</strong>. Dos pestañas del mismo
+          perfil comparten sesión, así que la segunda pisa la primera; dos perfiles no.
+          Con tres perfiles envías desde tres números distintos, cada uno con su propio cupo.
+        </p>
+        <div class="row wrap">
+          <button class="btn primary" id="btnFull2">Abrir a pantalla completa</button>
+          <button class="btn ghost" id="btnCopyPerfiles">Copiar comandos</button>
+        </div>
+      </div>
+
+      <ol class="steps" id="setupSteps">
+        <li data-step="1">
+          <label class="check"><input type="checkbox" data-check="1" /><span class="num">1</span></label>
+          <div class="step-body">
+            <h3>Crea los perfiles</h3>
+            <p>Abre una terminal y ejecuta:</p>
+            <div class="code"><code>cd ~/wa-sender &amp;&amp; ./perfiles.sh crear 3</code>
+              <button class="copy" data-copy="cd ~/wa-sender && ./perfiles.sh crear 3" title="Copiar">⧉</button>
+            </div>
+            <p class="hint">Crea tres carpetas: cuenta-1, cuenta-2 y cuenta-3. No abre nada todavía.</p>
+          </div>
+        </li>
+
+        <li data-step="2">
+          <label class="check"><input type="checkbox" data-check="2" /><span class="num">2</span></label>
+          <div class="step-body">
+            <h3>Abre la primera cuenta</h3>
+            <div class="code"><code>./perfiles.sh abrir 1</code>
+              <button class="copy" data-copy="./perfiles.sh abrir 1" title="Copiar">⧉</button>
+            </div>
+            <p class="hint">Se abre un Chrome aparte con su propia sesión, separada del Chrome de siempre.</p>
+          </div>
+        </li>
+
+        <li data-step="3">
+          <label class="check"><input type="checkbox" data-check="3" /><span class="num">3</span></label>
+          <div class="step-body">
+            <h3>Carga la extensión en ese perfil</h3>
+            <p>En la ventana que se abrió, una sola vez:</p>
+            <ul class="mini">
+              <li>Entra en <code>chrome://extensions</code></li>
+              <li>Activa <strong>Modo de desarrollador</strong>, arriba a la derecha</li>
+              <li><strong>Cargar descomprimida</strong> y elige la carpeta:</li>
+            </ul>
+            <div class="code long"><code id="extPath">/home/save/.local/share/wa-sender/extension</code>
+              <button class="copy" id="btnCopyPath" title="Copiar">⧉</button>
+            </div>
+            <p class="hint">Chrome ya no carga extensiones por línea de comandos, por eso estos tres clics son manuales.</p>
+          </div>
+        </li>
+
+        <li data-step="4">
+          <label class="check"><input type="checkbox" data-check="4" /><span class="num">4</span></label>
+          <div class="step-body">
+            <h3>Entra con la cuenta</h3>
+            <p>En <code>web.whatsapp.com</code>, escanea el QR con el teléfono de esa cuenta.</p>
+            <p class="hint">Repite los pasos 2 a 4 con las cuentas 2 y 3. Cada perfil se queda con su sesión: al volver a abrirlo ya está dentro.</p>
+          </div>
+        </li>
+
+        <li data-step="5">
+          <label class="check"><input type="checkbox" data-check="5" /><span class="num">5</span></label>
+          <div class="step-body">
+            <h3>Reparte la lista</h3>
+            <p>En <strong>Enviar</strong>, con la lista cargada: <strong>Repartir entre cuentas</strong>.</p>
+            <p class="hint">Cada número va a una cuenta por su teléfono, no por orden. Descarga un CSV por cuenta; cada perfil importa el suyo.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="card">
+        <div class="card-h"><h2>Comandos</h2><span class="hint">por si los necesitas luego</span></div>
+        <div class="cmdrow"><code>./perfiles.sh abrir 2</code><button class="copy" data-copy="./perfiles.sh abrir 2">⧉</button></div>
+        <div class="cmdrow"><code>./perfiles.sh estado</code><button class="copy" data-copy="./perfiles.sh estado">⧉</button></div>
+        <div class="cmdrow"><code>./perfiles.sh borrar 2</code><button class="copy" data-copy="./perfiles.sh borrar 2">⧉</button></div>
+        <p class="note">Todos se ejecutan desde la carpeta del proyecto. <code>estado</code> dice qué perfiles existen y si ya tienen la extensión y la sesión.</p>
+      </div>
+
+      <p class="aside-note">
+        Repartir no reparte el riesgo. Cada cuenta lleva su propio cupo: 20–30 mensajes el primer
+        día y subir poco a poco. WhatsApp relaciona cuentas que comparten número de recuperación o
+        método de pago, así que tres cuentas prudentes duran; tres a 500 al día caen juntas.
+      </p>
     </section>
 
     <!-- ══════════════════════ AJUSTES ══════════════════════ -->

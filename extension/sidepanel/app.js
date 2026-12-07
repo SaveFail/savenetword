@@ -84,14 +84,23 @@ function celda(v, raw) {
   return /[";\n\r]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
 }
 
+const VIEWS = ['send', 'activity', 'history', 'templates', 'accounts', 'settings'];
+
 function setView(name) {
+  if (!VIEWS.includes(name)) name = 'send';
   S.view = name;
+  try {
+    history.replaceState(null, '', '#' + name);
+  } catch (e) {
+    /* noop */
+  }
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.dataset.view === name));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.view === name));
   if (name === 'history') renderHistory();
   if (name === 'activity') renderActivity();
   if (name === 'templates') renderTemplates();
   if (name === 'settings') renderDiag();
+  if (name === 'accounts') renderSetup();
 }
 
 function setConn(ok, text, kind) {
@@ -821,6 +830,41 @@ function renderDiag() {
     .join('');
 }
 
+/* ─────────────────────────── varias cuentas ────────────────────────────── */
+
+async function copiar(texto, aviso = 'Copiado') {
+  try {
+    await navigator.clipboard.writeText(texto);
+    toast(aviso, 'ok');
+  } catch (e) {
+    toast('No se pudo copiar; selecciónalo a mano', 'error');
+  }
+}
+
+function abrirPestanaCompleta() {
+  chrome.tabs.create({ url: chrome.runtime.getURL('sidepanel/index.html#accounts') });
+}
+
+/** Pinta el estado de la lista de pasos guardado. */
+async function renderSetup() {
+  const { setup } = await chrome.storage.local.get('setup');
+  const hecho = setup || {};
+  document.querySelectorAll('#setupSteps > li').forEach((li) => {
+    const n = li.dataset.step;
+    const box = li.querySelector('input[data-check]');
+    if (box) box.checked = !!hecho[n];
+    li.classList.toggle('done', !!hecho[n]);
+  });
+}
+
+async function marcarPaso(n, valor) {
+  const { setup } = await chrome.storage.local.get('setup');
+  const nuevo = { ...(setup || {}), [n]: valor };
+  await chrome.storage.local.set({ setup: nuevo });
+  const li = document.querySelector(`#setupSteps > li[data-step="${n}"]`);
+  if (li) li.classList.toggle('done', valor);
+}
+
 /* ──────────────────────────── actualizaciones ──────────────────────────── */
 
 function renderUpdate(info) {
@@ -968,6 +1012,9 @@ async function init() {
   await ping();
   renderDiag();
   renderUpdate(null);
+
+  const inicial = (location.hash || '').replace('#', '');
+  if (VIEWS.includes(inicial)) setView(inicial);
 
   const { run } = await chrome.storage.local.get('run');
   if (run && run.cid) {
@@ -1244,6 +1291,23 @@ function bindUI() {
     S.settings.cc = $('cc').value.replace(/\D/g, '') || '58';
     await chrome.storage.local.set({ settings: S.settings });
     parseNumbers();
+  });
+
+  $('btnFull').addEventListener('click', abrirPestanaCompleta);
+  $('btnFull2').addEventListener('click', abrirPestanaCompleta);
+  $('btnCopyPerfiles').addEventListener('click', () =>
+    copiar('cd ~/wa-sender && ./perfiles.sh crear 3', 'Comando copiado')
+  );
+  $('btnCopyPath').addEventListener('click', () => copiar($('extPath').textContent, 'Ruta copiada'));
+  document.querySelector('.view[data-view="accounts"]').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (btn) {
+      copiar(btn.dataset.copy);
+      return;
+    }
+  });
+  document.querySelectorAll('#setupSteps input[data-check]').forEach((box) => {
+    box.addEventListener('change', () => marcarPaso(box.dataset.check, box.checked));
   });
 
   $('btnCheck').addEventListener('click', () => buscarActualizacion(false));

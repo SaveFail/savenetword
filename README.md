@@ -94,6 +94,11 @@ En cada perfil, la primera vez: `chrome://extensions` → modo desarrollador →
 Son tres clics por perfil; Chrome ya no permite cargar extensiones por línea de
 comandos.
 
+La misma guía está dentro: pestaña **Cuentas** del panel, con los comandos y su
+botón de copiar, y casillas que recuerdan por dónde ibas. El botón **⤢** de la
+barra superior abre toda la interfaz en una pestaña normal, que es más cómoda
+para configurar los perfiles.
+
 El script no puede hacerlo por ti, pero sí deja el perfil listo: cada carpeta
 lleva su `LEEME.txt` con los tres pasos.
 
