@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "fecha": "2026-12-07",
   "url": "https://github.com/SaveFail/wa-sender",
   "descarga": "https://github.com/SaveFail/wa-sender/archive/refs/heads/main.zip",
-  "notas": "Actualización automática: un temporizador del sistema baja la versión nueva y la extensión se recarga sola en cuanto no hay un envío en curso."
+  "notas": "Corrige el arranque del service worker: faltaba el permiso alarms y el icono no abría el panel."
 }

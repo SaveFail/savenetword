@@ -12,6 +12,11 @@
 
 const ALARM = 'wasend:update-check';
 
+// Nunca dar por hecho que una API está disponible: si falta su permiso en el
+// manifest, el service worker se cae al arrancar y la extensión entera deja de
+// responder (ni panel, ni icono). Costó un rato descubrirlo.
+const hayAlarmas = () => !!(chrome.alarms && chrome.alarms.create);
+
 function setupPanel() {
   try {
     chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
@@ -38,6 +43,7 @@ async function reinjectar() {
 }
 
 function programar() {
+  if (!hayAlarmas()) return;
   try {
     chrome.alarms.create(ALARM, { delayInMinutes: 1, periodInMinutes: 5 });
   } catch (e) {
@@ -81,9 +87,11 @@ chrome.runtime.onStartup.addListener(async () => {
   await reinjectar();
 });
 
-chrome.alarms.onAlarm.addListener((a) => {
-  if (a.name === ALARM) comprobarActualizacion();
-});
+if (hayAlarmas() && chrome.alarms.onAlarm) {
+  chrome.alarms.onAlarm.addListener((a) => {
+    if (a.name === ALARM) comprobarActualizacion();
+  });
+}
 
 setupPanel();
 programar();

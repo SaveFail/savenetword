@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.0.3 — 7 de diciembre de 2026
+
+- **Arreglado**: el service worker no arrancaba. `background.js` usaba
+  `chrome.alarms` sin declarar el permiso `alarms`, así que la API era
+  `undefined`, la primera línea lanzaba un `TypeError` y la extensión entera
+  dejaba de responder: al pulsar el icono no se abría el panel.
+- El acceso a las APIs opcionales ahora se comprueba antes de usarlas, para que
+  un permiso olvidado no vuelva a tumbar la extensión en silencio.
+- Prueba nueva `test/background.test.mjs`: compara cada `chrome.*` del service
+  worker con los permisos del manifest. Es la que habría cazado este fallo.
+
 ## 1.0.2 — 7 de diciembre de 2026
 
 - **Actualización automática**: `./autoactualizar.sh activar` monta un
