@@ -7,10 +7,10 @@
  * cargada sin empaquetar no puede escribir en su propia carpeta.
  */
 
-const REPO = 'SaveFail/wa-sender';
+const REPO = 'SaveFail/savenetword';
 
 export const REPO_URL = `https://github.com/${REPO}`;
-export const INSTALL_CMD = 'cd ~/wa-sender && git pull && ./instalar.sh';
+export const INSTALL_CMD = 'cd ~/savenetword && git pull && ./instalar.sh';
 
 export function toParts(v) {
   return String(v || '')

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# instalar.sh — deja WA Sender lista para cargar en Chrome sin pasar por la
+# instalar.sh — deja SaveNetWord lista para cargar en Chrome sin pasar por la
 # Chrome Web Store.
 #
-# Copia la extensión a una ruta fija (~/.local/share/wa-sender/extension) para
+# Copia la extensión a una ruta fija (~/.local/share/savenetword/extension) para
 # que puedas mover o borrar la carpeta del proyecto sin romper la instalación,
 # y para que las actualizaciones conserven el historial y los ajustes.
 #
@@ -14,7 +14,7 @@ set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ORIGEN="$RAIZ/extension"
-DESTINO_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/wa-sender"
+DESTINO_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/savenetword"
 DESTINO="$DESTINO_DIR/extension"
 
 if [ ! -f "$ORIGEN/manifest.json" ]; then
@@ -53,7 +53,7 @@ cat <<TXT
   Guárdalo: es el que aparece en chrome://extensions y en los ajustes.
 
   Después: abre https://web.whatsapp.com, entra con tu cuenta y pulsa el
-  icono de WA Sender. Si el panel dice «recarga la pestaña», pulsa ↻ una vez.
+  icono de SaveNetWord. Si el panel dice «recarga la pestaña», pulsa ↻ una vez.
 
   Para ACTUALIZAR más adelante: vuelve a ejecutar este script y pulsa el
   botón ↻ de la tarjeta de la extensión en chrome://extensions. No hace falta

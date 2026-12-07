@@ -1,4 +1,4 @@
-# WA Sender
+# SaveNetWord
 
 Extensión de Chrome que envía por **WhatsApp Web** desde una lista. La hice
 porque Wasup Sender se pone su propio cupo diario; aquí el cupo es un ajuste y
@@ -36,15 +36,15 @@ ni firmar nada.
 ./instalar.sh
 ```
 
-Copia la extensión a `~/.local/share/wa-sender/extension` —una ruta fija— y te
+Copia la extensión a `~/.local/share/savenetword/extension` —una ruta fija— y te
 imprime los tres pasos que quedan:
 
 1. `chrome://extensions`
 2. Activar **Modo de desarrollador** (arriba a la derecha)
-3. **Cargar descomprimida** → elegir `~/.local/share/wa-sender/extension`
+3. **Cargar descomprimida** → elegir `~/.local/share/savenetword/extension`
 
 Después abre <https://web.whatsapp.com>, entra con tu cuenta y pulsa el icono de
-**WA Sender**: se abre el panel lateral.
+**SaveNetWord**: se abre el panel lateral.
 
 Si acabas de instalarla con WhatsApp Web ya abierto, pulsa **↻** en el panel una
 vez. A partir de ahí no hace falta más.
@@ -63,7 +63,7 @@ cambian, así que conservas historial, plantillas y ajustes.
 ### El aviso de «modo desarrollador»
 
 Chrome muestra de vez en cuando una burbuja ofreciendo *desactivar las
-extensiones en modo desarrollador*. **Dale a cancelar**: si aceptas, WA Sender se
+extensiones en modo desarrollador*. **Dale a cancelar**: si aceptas, SaveNetWord se
 apaga y hay que volver a cargarla. No hay forma de quitar ese aviso sin publicar
 en la tienda.
 
@@ -204,11 +204,11 @@ La extensión no pone cupos. WhatsApp sí:
 | «Motor: sin cargar» en Ajustes | WhatsApp Web cambió y wa-js no enganchó: recarga la pestaña; si sigue, hay que actualizar `vendor/wppconnect-wa.js` |
 | Todo falla de golpe a mitad | WhatsApp cerró la sesión: vuelve a escanear el QR y pulsa **Reanudar** |
 | «sin WhatsApp» en varios números | Normal en listas viejas; esos no se envían y quedan marcados |
-| El panel no abre | `chrome://extensions` → WA Sender → *Detalles* → comprobar que el panel lateral está permitido |
+| El panel no abre | `chrome://extensions` → SaveNetWord → *Detalles* → comprobar que el panel lateral está permitido |
 
 ## Repositorio y actualizaciones
 
-El código vive en <https://github.com/SaveFail/wa-sender>.
+El código vive en <https://github.com/SaveFail/savenetword>.
 
 En **Ajustes → Versión** hay un botón **Buscar actualización**: consulta la
 última release del repositorio, compara con la versión instalada y, si hay una
@@ -223,7 +223,7 @@ silenciosa al día como mucho.
 
 Monta un temporizador de systemd **de tu usuario** (sin root) que cada 15
 minutos mira el repositorio. Si hay versión nueva, la baja, la escribe en
-`~/.local/share/wa-sender/extension` y deja un aviso `_update.json`. La
+`~/.local/share/savenetword/extension` y deja un aviso `_update.json`. La
 extensión compara ese aviso con su versión cada 5 minutos y, si hay diferencia
 y no hay un envío en marcha, llama a `chrome.runtime.reload()`: se recarga sola
 con el código nuevo. Después vuelve a inyectar el content script en la pestaña
@@ -236,16 +236,16 @@ de WhatsApp, así que no hay que refrescar nada.
 ```
 
 Nunca se recarga con un envío en curso ni con uno pausado: espera a que
-termines. El registro queda en `~/.local/share/wa-sender/updater.log`.
+termines. El registro queda en `~/.local/share/savenetword/updater.log`.
 
 ### A mano
 
 ```sh
-cd ~/wa-sender && git pull && ./actualizar.sh
+cd ~/savenetword && git pull && ./actualizar.sh
 ```
 
 y pulsar ↻ en `chrome://extensions`. Si no usas git, basta con descomprimir el
-ZIP encima de `~/.local/share/wa-sender/extension`.
+ZIP encima de `~/.local/share/savenetword/extension`.
 
 ## Licencias
 

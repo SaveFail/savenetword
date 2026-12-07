@@ -1,6 +1,6 @@
 {
-  "name": "wa-sender",
-  "version": "1.0.3",
+  "name": "savenetword",
+  "version": "1.0.4",
   "private": true,
   "type": "module",
   "description": "Extensión de Chrome para envío masivo por WhatsApp Web, sin cupos.",

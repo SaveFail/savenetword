@@ -636,7 +636,7 @@
             return sendResponse({ ok: true });
 
           case 'wasend:test': {
-            const res = await page('sendToSelf', 'Prueba de WA Sender ✔ todo funcionando.');
+            const res = await page('sendToSelf', 'Prueba de SaveNetWord ✔ todo funcionando.');
             return sendResponse({ ok: true, ...res });
           }
 

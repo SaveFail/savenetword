@@ -10,7 +10,7 @@ if [ -d .git ]; then
   git pull --ff-only
 else
   echo "Esta carpeta no es un clon de git." >&2
-  echo "Descarga el ZIP desde https://github.com/SaveFail/wa-sender y descomprímelo aquí." >&2
+  echo "Descarga el ZIP desde https://github.com/SaveFail/savenetword y descomprímelo aquí." >&2
   exit 1
 fi
 

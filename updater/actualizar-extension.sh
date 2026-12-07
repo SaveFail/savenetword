@@ -5,12 +5,12 @@
 # la extensión se recarga sola cuando ve el aviso en _update.json.
 #
 # Variables para probar:
-#   WA_SENDER_DEST=/ruta   instala en otro sitio
+#   SAVENETWORD_DEST=/ruta   instala en otro sitio
 #
 set -euo pipefail
 
-REPO="SaveFail/wa-sender"
-DEST="${WA_SENDER_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/wa-sender/extension}"
+REPO="SaveFail/savenetword"
+DEST="${SAVENETWORD_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/savenetword/extension}"
 BASE="$(dirname "$DEST")"
 LOG="$BASE/updater.log"
 
@@ -64,7 +64,7 @@ fi
 
 log "hay versión nueva: $LOCAL → $REMOTE"
 
-URL="https://github.com/$REPO/releases/download/v$REMOTE/wa-sender-$REMOTE.zip"
+URL="https://github.com/$REPO/releases/download/v$REMOTE/savenetword-$REMOTE.zip"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 

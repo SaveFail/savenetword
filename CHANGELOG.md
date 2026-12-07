@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.0.4 — 7 de diciembre de 2026
+
+- El programa pasa a llamarse **SaveNetWord**. Cambian el nombre visible, el
+  repositorio, la carpeta del proyecto y la de instalación
+  (`~/.local/share/savenetword/extension`).
+- Mismo motor, mismas funciones y mismo identificador de extensión: la `key`
+  del manifest no se ha tocado, así que no hay dos extensiones distintas.
+- Si tenías la instalación anterior, hay que quitar la entrada vieja de
+  `chrome://extensions` y cargar la carpeta nueva una vez.
+
 ## 1.0.3 — 7 de diciembre de 2026
 
 - **Arreglado**: el service worker no arrancaba. `background.js` usaba

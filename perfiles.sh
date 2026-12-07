@@ -15,7 +15,7 @@
 #
 set -euo pipefail
 
-BASE="${XDG_DATA_HOME:-$HOME/.local/share}/wa-sender"
+BASE="${XDG_DATA_HOME:-$HOME/.local/share}/savenetword"
 PERFILES="$BASE/perfiles"
 EXT="$BASE/extension"
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,7 +49,7 @@ crear() {
     local dir="$PERFILES/cuenta-$i"
     mkdir -p "$dir"
     cat > "$dir/LEEME.txt" <<TXT
-Perfil de Chrome para la cuenta $i de WA Sender.
+Perfil de Chrome para la cuenta $i de SaveNetWord.
 
 Primera vez, en este perfil:
   1. abre chrome://extensions

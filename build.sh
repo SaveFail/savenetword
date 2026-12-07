@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Empaqueta la extensión en dist/wa-sender-<versión>.zip
+# Empaqueta la extensión en dist/savenetword-<versión>.zip
 set -euo pipefail
 cd "$(dirname "$0")"
 
 VER=$(python3 -c "import json;print(json.load(open('extension/manifest.json'))['version'])")
-OUT="dist/wa-sender-${VER}.zip"
+OUT="dist/savenetword-${VER}.zip"
 mkdir -p dist
 rm -f "$OUT"
 

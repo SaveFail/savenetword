@@ -1,5 +1,5 @@
 /**
- * app.js — panel lateral de WA Sender.
+ * app.js — panel lateral de SaveNetWord.
  * Todo el estado de la campaña vive aquí; el envío lo ejecuta content.js
  * dentro de la pestaña de WhatsApp Web.
  */
@@ -905,7 +905,7 @@ function renderUpdate(info) {
     note.innerHTML =
       `<strong class="upd-new">Hay una versión nueva.</strong>\n` +
       (cambios ? cambios + '\n\n' : '') +
-      `Descarga el ZIP, descomprímelo sobre <code>~/.local/share/wa-sender/extension</code> y pulsa ↻ en chrome://extensions.\n` +
+      `Descarga el ZIP, descomprímelo sobre <code>~/.local/share/savenetword/extension</code> y pulsa ↻ en chrome://extensions.\n` +
       `Si instalaste con git: <code>${escapeHtml(INSTALL_CMD)}</code>`;
     btnDl.hidden = !info.descarga;
     if (info.descarga) btnDl.dataset.url = info.descarga;
@@ -1303,7 +1303,7 @@ function bindUI() {
   $('btnFull').addEventListener('click', abrirPestanaCompleta);
   $('btnFull2').addEventListener('click', abrirPestanaCompleta);
   $('btnCopyPerfiles').addEventListener('click', () =>
-    copiar('cd ~/wa-sender && ./perfiles.sh crear 3', 'Comando copiado')
+    copiar('cd ~/savenetword && ./perfiles.sh crear 3', 'Comando copiado')
   );
   $('btnCopyPath').addEventListener('click', () => copiar($('extPath').textContent, 'Ruta copiada'));
   document.querySelector('.view[data-view="accounts"]').addEventListener('click', (e) => {

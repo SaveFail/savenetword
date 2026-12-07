@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "fecha": "2026-12-07",
-  "url": "https://github.com/SaveFail/wa-sender",
-  "descarga": "https://github.com/SaveFail/wa-sender/archive/refs/heads/main.zip",
-  "notas": "Corrige el arranque del service worker: faltaba el permiso alarms y el icono no abría el panel."
+  "url": "https://github.com/SaveFail/savenetword",
+  "descarga": "https://github.com/SaveFail/savenetword/archive/refs/heads/main.zip",
+  "notas": "Se llama SaveNetWord. Mismo motor y mismas funciones, con el nombre propio."
 }

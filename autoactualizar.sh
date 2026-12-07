@@ -9,17 +9,17 @@
 #
 # Lo que hace: un temporizador de systemd (de tu usuario, sin root) ejecuta
 # updater/actualizar-extension.sh cada 15 minutos. Si hay versión nueva, la
-# escribe en ~/.local/share/wa-sender/extension y deja un aviso; la extensión,
+# escribe en ~/.local/share/savenetword/extension y deja un aviso; la extensión,
 # al verlo, se recarga sola (chrome.runtime.reload) en cuanto no hay un envío
 # en curso. No hay que pulsar nada en chrome://extensions.
 #
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE="${XDG_DATA_HOME:-$HOME/.local/share}/wa-sender"
+BASE="${XDG_DATA_HOME:-$HOME/.local/share}/savenetword"
 UNIDADES="$HOME/.config/systemd/user"
-SERVICIO="wa-sender-updater.service"
-TIMER="wa-sender-updater.timer"
+SERVICIO="savenetword-updater.service"
+TIMER="savenetword-updater.timer"
 LOG="$BASE/updater.log"
 
 accion="${1:-estado}"
@@ -34,7 +34,7 @@ case "$accion" in
     mkdir -p "$UNIDADES"
     cat >"$UNIDADES/$SERVICIO" <<EOF
 [Unit]
-Description=WA Sender · busca e instala actualizaciones de la extensión
+Description=SaveNetWord · busca e instala actualizaciones de la extensión
 
 [Service]
 Type=oneshot
@@ -42,7 +42,7 @@ ExecStart=/usr/bin/env bash $RAIZ/updater/actualizar-extension.sh
 EOF
     cat >"$UNIDADES/$TIMER" <<EOF
 [Unit]
-Description=WA Sender · revisa actualizaciones cada 15 minutos
+Description=SaveNetWord · revisa actualizaciones cada 15 minutos
 
 [Timer]
 OnCalendar=*:0/15
