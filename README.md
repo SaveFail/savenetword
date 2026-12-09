@@ -109,6 +109,22 @@ cd ~/openwa && docker compose up -d
 La clave está en `~/openwa/.env` o en `/app/data/.api-key` dentro del
 contenedor.
 
+## Multisesiones (herramienta aparte)
+
+`multisesiones/multisesiones.py` levanta y vigila varias cuentas de golpe, sin
+tocar la extensión:
+
+```sh
+./multisesiones/multisesiones.py arrancar -n 3 --abrir
+```
+
+Crea las cuentas que falten, las arranca y abre un tablero en el navegador con
+los tres QR, refrescándose solo: escaneas uno, se pone verde, sigues con el
+siguiente. `vigilar` las vuelve a levantar si se caen, y se puede dejar como
+servicio de usuario para que arranquen con el equipo.
+
+Instrucciones completas en [`multisesiones/LEEME.md`](multisesiones/LEEME.md).
+
 ## Varias cuentas a la vez
 
 Una cuenta de WhatsApp por **perfil de Chrome**. Dos pestañas del mismo perfil

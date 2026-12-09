@@ -1,5 +1,11 @@
 # Cambios
 
+## Herramientas (sin publicación)
+
+- `multisesiones/multisesiones.py` — levanta N cuentas a la vez sobre el
+  servidor local, escribe un tablero HTML con todos los QR y las revive si se
+  caen (`vigilar`). No cambia la extensión, así que no hay versión nueva.
+
 ## 1.1.0 — 7 de diciembre de 2026
 
 - **Envío por cuentas con QR**: nueva pestaña en *Cuentas* para vincular varias
